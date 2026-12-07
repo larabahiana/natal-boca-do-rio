@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natal da Família · Boca do Rio</title>
+<meta name="description" content="Comidas, sobremesas e brincadeiras do Natal da família. Toque para escolher o que levar.">
+<meta property="og:title" content="Natal da Família · Boca do Rio">
+<meta property="og:description" content="Comidas, sobremesas e brincadeiras do Natal da família.">
+
+<style>
+:root{color-scheme:light;--bg:#fff8ee;--card:#fffdf8;--ink:#2b2420;--mut:#7a6d62;--line:#e8dccb;--red:#b3262e;--red2:#8f1c23;--green:#1f5a3a;--green-bg:#e3f1e8;--gold:#c9962b;--gold-bg:#fbefd0;--shadow:0 1px 2px rgba(60,40,20,.08),0 6px 18px rgba(60,40,20,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+<style>
+header{background:linear-gradient(135deg,#8f1c23,#b3262e 55%,#1f5a3a);color:#fff;padding:28px 18px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(22px,5.5vw,32px);letter-spacing:.2px}
+header p{margin:6px 0 0;opacity:.92}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 60px}
+.who{margin:-16px auto 0;max-width:760px;padding:0 14px;position:relative}
+.who .box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who label{font-weight:600}
+.who input{flex:1;min-width:160px}
+nav{display:flex;gap:8px;margin:18px 0 14px}
+nav button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--red);color:#fff}
+.btn:hover{background:var(--red2)}
+.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--line)}
+.btn.ok{background:var(--green);color:var(--card)}
+.btn.sm{padding:6px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.note{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin:10px 0}
+h2{margin:22px 0 4px;font-size:18px}
+h3{margin:18px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;margin:2px 4px 2px 0}
+.chip button{all:unset;cursor:pointer;opacity:.7;padding:0 2px}
+.chip button:hover{opacity:1}
+.food{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.food .nm{font-weight:600;font-size:17px}
+.food.taken{border-left:5px solid var(--green)}
+.food.free{border-left:5px solid var(--gold)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.grid{display:grid;gap:10px}
+.money{font-weight:700;color:var(--green)}
+.pix{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--gold-bg);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.pix code{word-break:break-all;flex:1;min-width:140px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+.warn{background:var(--gold-bg);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0}
+.hide{display:none!important}
+.ftr{margin-top:28px;border-top:2px dashed var(--line);padding-top:18px}
+.ftr .nm{font-weight:700;font-size:18px}
+.ftr a.btn{display:block;text-align:center;text-decoration:none;margin-top:10px;padding:12px 8px;font-size:16px}
+.ftr a.btn.ghost{color:var(--green);border:2px solid var(--green);background:transparent}
+.ftr .help{text-align:center;background:linear-gradient(135deg,#fff1f1,#e9f6ee);border:2px solid var(--red)}
+.ftr .help a.btn{background:#25a244;font-size:17px;padding:14px 8px}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+body{font-size:16.5px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:135px;box-shadow:var(--shadow)}
+.tile.taken{border-color:var(--green);background:var(--green-bg)}
+.tile .nm{font-weight:700;font-size:18px;line-height:1.2}
+.tile .who2{flex:1;font-size:15px}
+.tile .btn{width:100%;padding:11px 8px;font-size:16px}
+.tile .chip{background:var(--card)}
+.tiles.ideas{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.tile.idea{border-color:var(--line);min-height:0}
+.tile.idea .btn.sm{padding:11px;font-size:16px;width:100%}
+.tile .x{align-self:flex-end}
+.tile.add{border-style:dashed}
+nav button{font-size:14px;line-height:1.25;padding:9px 4px}
+.fam{background:var(--card);border:2px solid var(--green);border-radius:16px;margin:10px 0;box-shadow:var(--shadow)}
+.fam summary{list-style:none;cursor:pointer;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.fam summary::-webkit-details-marker{display:none}
+.fam summary::after{content:'▾';color:var(--mut);margin-left:4px}
+.fam[open] summary::after{content:'▴'}
+.fam .cnt{font-weight:600;font-size:15.5px;margin-left:auto;white-space:nowrap}
+.fam .body{padding:0 14px 14px;display:grid;gap:8px}
+.fam .lbl{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.chip.kid{background:var(--gold-bg);color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.added{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--green-bg);color:var(--green);border:2px solid var(--green);border-radius:10px;padding:11px 14px;font-weight:700;font-size:16px;line-height:1.25}
+.added.kid{background:var(--gold-bg);color:var(--ink);border-color:var(--gold)}
+.added small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.added button{all:unset;cursor:pointer;font-size:20px;padding:0 4px;opacity:.7}
+.plist{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+
+</style>
+
+<header>
+  <div style="font-size:22px;letter-spacing:6px">❄️ ⭐ 🎁 ⭐ ❄️</div>
+  <h1>🎄 Natal da Família 🎅</h1>
+  <p>Boca do Rio 🔔</p>
+</header>
+
+<div class="who"><div class="box">
+  <label for="me">Seu nome:</label>
+  <input id="me" placeholder="Digite aqui" maxlength="40" autocomplete="name">
+</div></div>
+
+<main class="wrap">
+  <nav role="tablist">
+    <button role="tab" id="t-comidas" aria-selected="true">🍽️<br>Comidas</button>
+    <button role="tab" id="t-brincadeiras" aria-selected="false">🎁<br>Brincadeiras</button>
+    <button role="tab" id="t-presenca" aria-selected="false">✅<br>Lista de presença</button>
+  </nav>
+  <div id="status" class="warn hide"></div>
+
+  <!-- COMIDAS -->
+  <section id="p-comidas">
+<div id="foods"></div>
+
+    <h3>🎁 Outra coisa</h3>
+    <div class="tile add" style="margin-top:12px;min-height:0">
+      <select id="cf-grp" aria-label="Categoria"></select>
+      <input id="cf-name" placeholder="O que você vai levar?" maxlength="60">
+      <button class="btn" id="cf-add">Eu levo 🎁</button>
+    </div>
+  </section>
+
+  <!-- DINÂMICAS -->
+  <section id="p-brincadeiras" class="hide">
+    <h2>🎅 Brincadeiras</h2>
+    <div class="tile add">
+      <div class="grid">
+        <input id="i-title" placeholder="Nome da brincadeira" maxlength="80">
+        <textarea id="i-desc" placeholder="Descrição (opcional)" maxlength="400"></textarea>
+        <div class="row">
+          <div><label class="note" for="i-cost">Custo total (R$) · 0 = grátis</label><input id="i-cost" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
+        </div>
+        <div id="i-pixbox" class="hide"><label class="note" for="i-pix">Seu Pix</label><input id="i-pix" placeholder="Chave Pix" maxlength="120"></div>
+        <label id="i-selfbox" class="hide" style="display:flex;gap:8px;align-items:center"><input id="i-self" type="checkbox" checked style="width:auto"> Eu entro na divisão</label>
+        <button class="btn" id="i-add">Adicionar ideia 🎄</button>
+      </div>
+    </div>
+    <div id="ideas"></div>
+  </section>
+  <!-- PRESENÇA -->
+  <section id="p-presenca" class="hide">
+    <h2>✅ Lista de presença</h2>
+    <div id="pres-sum"></div>
+    <div id="fams"></div>
+    <div class="tile add" id="fam-form" style="margin-top:14px;min-height:0">
+      <div class="nm" id="ff-title">🏠 Nova família</div>
+      <div class="lbl note">🧑🏽 Adultos</div>
+      <div id="f-adl" class="stack"></div>
+      <input id="f-ad" placeholder="Nome do adulto" maxlength="40">
+      <button class="btn ghost" id="f-adb">➕ Adicionar adulto</button>
+      <div class="lbl note">🧒🏽 Crianças</div>
+      <div id="f-crl" class="stack"></div>
+      <input id="f-cr" placeholder="Nome da criança" maxlength="40">
+      <select id="f-fx" aria-label="Faixa etária"></select>
+      <button class="btn ghost" id="f-crb">➕ Adicionar criança</button>
+      <button class="btn ok" id="f-save">Salvar na lista</button>
+      <button class="btn ghost hide" id="f-cancel">Cancelar edição</button>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap ftr">
+  <div class="card help">
+    <div style="font-size:34px">🎁🎅🎄</div>
+    <div class="nm" style="font-size:20px">Vem ajudar a organizar!</div>
+    <div>Dê ideias, tire dúvidas e combine tudo com a gente no grupo do Natal.</div>
+    <a class="btn pulse" href="https://chat.whatsapp.com/FZpgPQzyZZ95fQKJdbNTRH?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer">💬 Entrar no grupo agora</a>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:30px">📅🏠⭐</div>
+    <div class="nm">Dia 25 de dezembro</div>
+    <div style="font-weight:600">Casa de Vó Helena</div>
+    <div>Rua Tenente Gustavo dos Santos, nº 235, Boca do Rio</div>
+    <a class="btn ghost" href="https://maps.app.goo.gl/9RtXAzkGqJSH7tPe9?g_st=ic" target="_blank" rel="noopener noreferrer">📍 Ver o caminho no Google Maps</a>
+  </div>
+</footer>
+
+<script>
+// ===== LISTA DE COMIDAS (editável) =====
+// Cada prato tem um id fixo. Para editar a lista, mexa só aqui:
+// os registros de quem já respondeu ficam guardados fora da página, ligados ao id.
+const FOODS = [
+  {id:'arroz-branco', emoji:'🍚',   name:'Arroz branco',     group:'Arroz e massas'},
+  {id:'arroz-temperado', emoji:'🍛',name:'Arroz temperado',  group:'Arroz e massas'},
+  {id:'macarrao-forno', emoji:'🍝', name:'Macarrão de forno',group:'Arroz e massas'},
+  {id:'lasanha', emoji:'🧀',        name:'Lasanha',          group:'Arroz e massas'},
+  {id:'torta-frango', emoji:'🥧',   name:'Torta de frango',  group:'Arroz e massas'},
+  {id:'feijao-tropeiro', emoji:'🫘',name:'Feijão tropeiro',  group:'Acompanhamentos'},
+  {id:'farofa', emoji:'🌽',         name:'Farofa',           group:'Acompanhamentos'},
+  {id:'salpicao', emoji:'🥗',       name:'Salpicão',         group:'Saladas'},
+  {id:'salada-folhas', emoji:'🥬',  name:'Salada de folhas', group:'Saladas'},
+  {id:'salada-legumes', emoji:'🥕', name:'Salada de legumes',group:'Saladas'},
+  {id:'salada-batata', emoji:'🥔',  name:'Salada de batata', group:'Saladas'},
+  {id:'frango-assado', emoji:'🍗',  name:'Frango assado',    group:'Carnes'},
+  {id:'pernil', emoji:'🍖',         name:'Pernil de porco',  group:'Carnes'},
+  {id:'lombo', emoji:'🥩',          name:'Lombo assado',     group:'Carnes'},
+  {id:'bolo', emoji:'🎂', name:'Bolo', group:'Sobremesas'},
+  {id:'mousse', emoji:'🍮', name:'Mousse', group:'Sobremesas'},
+  {id:'pave', emoji:'🍰', name:'Pavê', group:'Sobremesas'}
+];
+
+const $ = id => document.getElementById(id);
+const S = {claims:[], ideas:[], joins:[], familias:[], db:null, canWrite:true, canEdit:false, loaded:{}};
+
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})){
+    if (k==='class') e.className = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const c of kids.flat()) if (c!=null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'x';
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const norm = s => (s||'').trim().toLowerCase();
+
+let toastT;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t = h('div',{class:'toast',role:'status'},msg); document.body.append(t);
+  clearTimeout(toastT); toastT = setTimeout(()=>t.remove(), 2600);
+}
+
+// ===== nome =====
+const meEl = $('me');
+try { meEl.value = localStorage.getItem('natal-nome') || ''; } catch(e){}
+meEl.addEventListener('input', ()=>{ try{ localStorage.setItem('natal-nome', meEl.value.trim()); }catch(e){} render(); });
+const me = () => meEl.value.trim();
+function needName(){ if (!me()){ toast('Digite seu nome lá em cima primeiro 🙂'); meEl.focus(); return false; } return true; }
+const isMine = name => norm(name) === norm(me()) && me() !== '';
+const canDelete = name => isMine(name) || S.canEdit;
+
+// ===== abas =====
+function showTab(t){
+  for (const k of ['comidas','brincadeiras','presenca']){
+    $('p-'+k).classList.toggle('hide', k!==t);
+    $('t-'+k).setAttribute('aria-selected', k===t);
+  }
+}
+$('t-comidas').onclick = ()=>{ location.hash='comidas'; };
+$('t-brincadeiras').onclick = ()=>{ location.hash='brincadeiras'; };
+$('t-presenca').onclick = ()=>{ location.hash='presenca'; };
+function route(){ const h0=location.hash; showTab(h0==='#presenca' ? 'presenca' : (h0==='#brincadeiras'||h0==='#dinamicas') ? 'brincadeiras' : 'comidas'); }
+addEventListener('hashchange', route); route();
+
+// ===== escrita =====
+async function write(fn, okMsg){
+  if (!S.db){ toast('Sem conexão com a lista compartilhada.'); return; }
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch(e){
+    toast('Não consegui salvar. Tente de novo.');
+  }
+}
+
+// ===== COMIDAS =====
+function claimFood(f){
+  if (!needName()) return;
+  if (S.claims.some(c=>c.foodId===f.id && isMine(c.name))) return toast('Você já está nesse prato.');
+  write(()=>S.db.doc('claims/'+f.id+'_'+slug(me())).set({foodId:f.id, name:me(), custom:false, ts:Date.now()}), 'Anotado: '+f.name+' ✅');
+}
+function unclaim(c){ write(()=>S.db.doc('claims/'+c.id).delete(), 'Removido.'); }
+
+const GEMO = {'Arroz e massas':'🍚','Acompanhamentos':'🫘','Saladas':'🥗','Carnes':'🍖','Sobremesas':'🍰'};
+const GROUPS = [...new Set(FOODS.map(f=>f.group))];
+$('cf-grp').append(h('option',{value:'',disabled:'',selected:''},'Selecione a categoria'));
+for (const g of GROUPS) $('cf-grp').append(h('option',{value:g}, (GEMO[g]||'')+' '+g));
+$('cf-add').onclick = ()=>{
+  if (!needName()) return;
+  const g = $('cf-grp').value;
+  if (!g){ toast('Selecione a categoria.'); return $('cf-grp').focus(); }
+  const n = $('cf-name').value.trim(); if (!n) return $('cf-name').focus();
+  write(async()=>{ await S.db.collection('claims').add({custom:true, foodName:n, group:g, name:me(), ts:Date.now()}); $('cf-name').value=''; $('cf-grp').value=''; }, 'Anotado: '+n+' ✅');
+};
+$('cf-name').addEventListener('keydown', e=>{ if(e.key==='Enter') $('cf-add').click(); });
+
+function renderFoods(){
+  const box = $('foods'); box.replaceChildren();
+  const customs = S.claims.filter(c=>c.custom).sort((a,b)=>a.ts-b.ts);
+  const customTile = c => h('div',{class:'tile taken'},
+    h('div',{style:'font-size:34px;line-height:1'},'🎁'),
+    h('div',{class:'nm'}, c.foodName),
+    h('div',{class:'who2'}, h('span',{class:'chip'}, c.name, canDelete(c.name)? h('button',{title:'Remover','aria-label':'Remover '+c.foodName,onclick:()=>unclaim(c)},'✕'):null)));
+  for (const g of GROUPS){
+    box.append(h('h3',null,(GEMO[g]||'')+' '+g));
+    const tiles = h('div',{class:'tiles'}); box.append(tiles);
+    for (const f of FOODS.filter(x=>x.group===g)){
+      const cs = S.claims.filter(c=>c.foodId===f.id).sort((a,b)=>a.ts-b.ts);
+      const mine = cs.some(c=>isMine(c.name));
+      tiles.append(h('div',{class:'tile '+(cs.length?'taken':'')},
+        h('div',{style:'font-size:34px;line-height:1'}, f.emoji||'🎄'), h('div',{class:'nm'}, f.name),
+        h('div',{class:'who2'}, cs.map(c=>h('span',{class:'chip'}, c.name, canDelete(c.name) ? h('button',{title:'Remover','aria-label':'Remover '+c.name,onclick:()=>unclaim(c)},'✕') : null))),
+        mine ? null : h('button',{class:'btn '+(cs.length?'ghost':''), onclick:()=>claimFood(f)}, cs.length?'Levar também 🎁':'Eu levo 🎁')
+      ));
+    }
+    for (const c of customs.filter(c=>c.group===g)) tiles.append(customTile(c));
+  }
+  const orphans = customs.filter(c=>!GROUPS.includes(c.group));
+  if (orphans.length){ box.append(h('h3',null,'🎁 Outras coisas')); const t=h('div',{class:'tiles'}); orphans.forEach(c=>t.append(customTile(c))); box.append(t); }
+}
+
+// ===== DINÂMICAS =====
+const costEl = $('i-cost');
+function costUI(){
+  const v = parseFloat(costEl.value) || 0;
+  $('i-pixbox').classList.toggle('hide', v<=0);
+  $('i-selfbox').classList.toggle('hide', v<=0);
+}
+costEl.addEventListener('input', costUI); costUI();
+
+$('i-add').onclick = ()=>{
+  if (!needName()) return;
+  const title = $('i-title').value.trim(); if (!title) return $('i-title').focus();
+  const cost = Math.max(0, Math.round((parseFloat(costEl.value)||0)*100)/100);
+  const pix = $('i-pix').value.trim();
+  if (cost>0 && !pix){ toast('Coloque seu Pix para receber a divisão.'); return $('i-pix').focus(); }
+  const self = cost>0 && $('i-self').checked;
+  write(async()=>{
+    const ref = S.db.collection('ideas').doc();
+    await ref.set({title, desc:$('i-desc').value.trim(), cost, pix: cost>0?pix:'', author:me(), ts:Date.now()});
+    if (self) await S.db.doc('joins/'+ref.id+'_'+slug(me())).set({ideaId:ref.id, name:me(), ts:Date.now()});
+    $('i-title').value=''; $('i-desc').value=''; costEl.value='0'; $('i-pix').value=''; costUI();
+  }, 'Ideia adicionada 🎉');
+};
+
+function join(i){ if(!needName()) return;
+  write(()=>S.db.doc('joins/'+i.id+'_'+slug(me())).set({ideaId:i.id, name:me(), ts:Date.now()}), i.cost>0?'Você entrou na divisão ✅':'Você topou ✅'); }
+function leave(j){ write(()=>S.db.doc('joins/'+j.id).delete(), 'Pronto, saiu.'); }
+async function delIdea(i){
+  const js = S.joins.filter(j=>j.ideaId===i.id);
+  write(async()=>{ for (const j of js) await S.db.doc('joins/'+j.id).delete(); await S.db.doc('ideas/'+i.id).delete(); }, 'Ideia removida.');
+}
+function copyPix(txt){
+  try { navigator.clipboard.writeText(txt).then(()=>toast('Pix copiado!'), ()=>toast('Copie manualmente o Pix.')); }
+  catch(e){ toast('Copie manualmente o Pix.'); }
+}
+
+function renderIdeas(){
+  const box = $('ideas'); box.replaceChildren();
+  const list = [...S.ideas].sort((a,b)=>a.ts-b.ts);
+  if (!list.length) return;
+  box.append(h('h3',null,'⭐ Ideias'));
+  const tiles = h('div',{class:'tiles ideas'}); box.append(tiles);
+  for (const i of list){
+    const js = S.joins.filter(j=>j.ideaId===i.id).sort((a,b)=>a.ts-b.ts);
+    const mineJ = js.find(j=>isMine(j.name));
+    const per = i.cost>0 && js.length ? i.cost/js.length : null;
+    const t = h('div',{class:'tile idea'},
+      h('div',{class:'nm'}, i.title),
+      h('div',{class:'note'}, 'de '+i.author),
+      i.desc ? h('div',{style:'white-space:pre-wrap;font-size:16px'}, i.desc) : null,
+      i.cost>0 ? h('div',null, h('span',{class:'money'}, brl(i.cost)), per!==null ? h('span',null,' · ', h('strong',null, brl(per)), ' cada') : null) : h('div',{class:'note'},'🎁 Grátis'),
+      h('div',null, js.map(j=>h('span',{class:'chip'}, j.name))),
+      mineJ ? h('button',{class:'btn ghost sm',onclick:()=>leave(mineJ)}, i.cost>0?'Sair da divisão':'Desistir')
+            : h('button',{class:'btn sm '+(i.cost>0?'':'ok'),onclick:()=>join(i)}, i.cost>0?'Entrar na divisão 💰':'Topo! 🎉')
+    );
+    if (i.cost>0 && i.pix) t.append(h('div',{class:'pix'}, h('span',null,'Pix:'), h('code',null,i.pix), h('button',{class:'btn ghost sm',style:'width:auto',onclick:()=>copyPix(i.pix)},'Copiar')));
+    if (canDelete(i.author)) t.append(h('button',{class:'btn ghost sm x','aria-label':'Excluir '+i.title,style:'width:auto',onclick:ev=>{ const b=ev.currentTarget; if(b.dataset.s!=='1'){ b.dataset.s='1'; b.textContent='Confirmar?'; setTimeout(()=>{ if(b.isConnected){ b.dataset.s=''; b.textContent='Excluir'; } },4000); return; } delIdea(i); }},'Excluir'));
+    tiles.append(t);
+  }
+}
+
+// ===== PRESENÇA =====
+const FAIXAS = [
+  {id:'0-2',  emoji:'🍼', label:'0 a 2 anos'},
+  {id:'3-5',  emoji:'🧸', label:'3 a 5 anos'},
+  {id:'6-9',  emoji:'🎨', label:'6 a 9 anos'},
+  {id:'10-12',emoji:'🎮', label:'10 a 12 anos'},
+  {id:'13-17',emoji:'🎧', label:'13 a 17 anos'}
+];
+const fxOf = id => FAIXAS.find(f=>f.id===id) || {emoji:'🎁', label:''};
+$('f-fx').append(h('option',{value:'',disabled:'',selected:''},'Selecione a faixa etária'));
+for (const f of FAIXAS) $('f-fx').append(h('option',{value:f.id}, f.emoji+' '+f.label));
+const famName = (ad,fallback) => { const a=(ad||[]).filter(Boolean); if(!a.length) return fallback||'Família'; return a.length===1 ? a[0] : a.slice(0,-1).join(', ')+' e '+a[a.length-1]; };
+let draft = {id:null, por:null, adultos:[], criancas:[]};
+const openFams = new Set();
+
+function renderDraft(){
+  const al = $('f-adl'); al.replaceChildren();
+  draft.adultos.forEach((n,i)=>al.append(h('div',{class:'added'}, h('span',null,'✅ '+n), h('button',{'aria-label':'Remover '+n,title:'Remover',onclick:()=>{draft.adultos.splice(i,1);renderDraft();}},'✕'))));
+  const cl = $('f-crl'); cl.replaceChildren();
+  draft.criancas.forEach((c,i)=>cl.append(h('div',{class:'added kid'}, h('span',null,'✅ '+c.nome, h('small',null, fxOf(c.faixa).emoji+' '+fxOf(c.faixa).label)), h('button',{'aria-label':'Remover '+c.nome,title:'Remover',onclick:()=>{draft.criancas.splice(i,1);renderDraft();}},'✕'))));
+  $('f-adb').textContent = draft.adultos.length ? '➕ Adicionar outro adulto' : '➕ Adicionar adulto';
+  $('f-crb').textContent = draft.criancas.length ? '➕ Adicionar outra criança' : '➕ Adicionar criança';
+  $('ff-title').textContent = draft.id ? '✏️ Editando família' : '🏠 Nova família';
+  $('f-cancel').classList.toggle('hide', !draft.id);
+}
+function addAdult(){ const v=$('f-ad').value.trim(); if(!v) return false; draft.adultos.push(v); $('f-ad').value=''; renderDraft(); return true; }
+function addKid(){ const v=$('f-cr').value.trim(); if(!v) return false; const fx=$('f-fx').value; if(!fx){ toast('Selecione a faixa etária da criança.'); $('f-fx').focus(); return 'erro'; } draft.criancas.push({nome:v, faixa:fx}); $('f-cr').value=''; $('f-fx').value=''; renderDraft(); return true; }
+$('f-adb').onclick = ()=>{ addAdult(); $('f-ad').focus(); };
+$('f-crb').onclick = ()=>{ addKid(); $('f-cr').focus(); };
+$('f-ad').addEventListener('keydown', e=>{ if(e.key==='Enter'){ addAdult(); } });
+$('f-cr').addEventListener('keydown', e=>{ if(e.key==='Enter'){ addKid(); } });
+function resetForm(){ draft={id:null,por:null,adultos:[],criancas:[]}; $('f-ad').value=''; $('f-cr').value=''; renderDraft(); }
+$('f-cancel').onclick = resetForm;
+$('f-save').onclick = ()=>{
+  if (!needName()) return;
+  addAdult(); if (addKid()==='erro') return;
+  if (!draft.adultos.length){ toast('Adicione pelo menos um adulto.'); return $('f-ad').focus(); }
+  const nucleo = famName(draft.adultos);
+  const data = {nucleo, adultos:draft.adultos.slice(), criancas:draft.criancas.map(c=>({nome:c.nome,faixa:c.faixa})), por:draft.por||me(), ts:Date.now()};
+  const ref = draft.id ? S.db.doc('familias/'+draft.id) : S.db.collection('familias').doc();
+  write(async()=>{ await ref.set(data); openFams.add(ref.id); resetForm(); }, 'Presença salva ✅');
+};
+function editFam(f){
+  draft = {id:f.id, por:f.por, adultos:(f.adultos||[]).slice(), criancas:(f.criancas||[]).map(c=>({nome:c.nome,faixa:c.faixa}))};
+  renderDraft();
+  try { $('fam-form').scrollIntoView({behavior:'smooth',block:'center'}); } catch(e){}
+}
+
+function renderPresenca(){
+  const list = [...S.familias].sort((a,b)=>famName(a.adultos,a.nucleo).localeCompare(famName(b.adultos,b.nucleo),'pt-BR'));
+  let na=0, nc=0; const porFx = {};
+  for (const f of list){ na += (f.adultos||[]).length; for (const c of (f.criancas||[])){ nc++; porFx[c.faixa]=(porFx[c.faixa]||0)+1; } }
+  const sum = $('pres-sum'); sum.replaceChildren();
+  if (list.length){
+    sum.append(h('div',{class:'card',style:'margin:10px 0'},
+      h('strong',null, list.length+(list.length===1?' família':' famílias')+' · 🧑🏽 '+na+' · 🧒🏽 '+nc),
+      nc ? h('div',{class:'plist'}, FAIXAS.filter(f=>porFx[f.id]).map(f=>h('span',{class:'chip kid'}, f.emoji+' '+f.label+': '+porFx[f.id]))) : null));
+  }
+  const box = $('fams'); box.replaceChildren();
+  for (const f of list){
+    const ad = f.adultos||[], cr = f.criancas||[];
+    const d = h('details',{class:'fam'});
+    if (openFams.has(f.id)) d.open = true;
+    d.addEventListener('toggle', ()=>{ d.open ? openFams.add(f.id) : openFams.delete(f.id); });
+    d.append(h('summary',null, h('span',null,'🏠 '+famName(ad,f.nucleo)), h('span',{class:'cnt'}, '🧑🏽 '+ad.length+(cr.length?' · 🧒🏽 '+cr.length:''))));
+    const body = h('div',{class:'body'});
+    if (ad.length) body.append(h('div',{class:'lbl'},'Adultos'), h('div',{class:'plist'}, ad.map(n=>h('span',{class:'chip'}, n))));
+    if (cr.length) body.append(h('div',{class:'lbl'},'Crianças'), h('div',{class:'plist'}, cr.map(c=>h('span',{class:'chip kid'}, c.nome+' · '+fxOf(c.faixa).emoji+' '+fxOf(c.faixa).label))));
+    if (canDelete(f.por)){
+      body.append(h('div',{class:'row'},
+        h('button',{class:'btn ghost sm',onclick:()=>editFam(f)},'Editar'),
+        h('button',{class:'btn ghost sm',onclick:ev=>{ const b=ev.currentTarget; if(b.dataset.s!=='1'){ b.dataset.s='1'; b.textContent='Confirmar?'; setTimeout(()=>{ if(b.isConnected){ b.dataset.s=''; b.textContent='Excluir'; } },4000); return; } write(()=>S.db.doc('familias/'+f.id).delete(),'Removido.'); }},'Excluir')));
+    }
+    d.append(body); box.append(d);
+  }
+}
+renderDraft();
+
+// ===== render geral =====
+function render(){ renderFoods(); renderIdeas(); renderPresenca(); }
+render();
+
+// ===== dados compartilhados (Firebase Realtime Database) =====
+// Configuração do projeto Firebase
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyChqj5QE9vcm-cKLvUSyOSOXmIDpjKqRy0",
+  authDomain: "natal-da-familia---boca-do-rio.firebaseapp.com",
+  databaseURL: "https://natal-da-familia---boca-do-rio-default-rtdb.firebaseio.com",
+  projectId: "natal-da-familia---boca-do-rio",
+  appId: "1:1097032237120:web:c3a40a197e52e8e5279fa5"
+};
+
+(function(){
+  const st = $('status');
+  const fail = msg => { st.textContent = msg; st.classList.remove('hide'); };
+  if (!FIREBASE_CONFIG.databaseURL || FIREBASE_CONFIG.databaseURL.includes('COLE_AQUI')){ fail('Falta colar a configuração do Firebase no arquivo.'); return; }
+  if (typeof firebase === 'undefined'){ fail('Não consegui carregar o Firebase. Verifique a internet e recarregue.'); return; }
+  const timer = setTimeout(()=>{ if(!S.loaded.claims) fail('Ainda não consegui carregar as respostas da família. Se demorar, recarregue a página.'); }, 10000);
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    const mkDoc = r => ({ id:r.key, set:d=>r.set(d), delete:()=>r.remove() });
+    // adaptador com a mesma interface usada pelo resto da página
+    S.db = {
+      doc: p => mkDoc(fdb.ref(p)),
+      collection: c => ({
+        doc: id => mkDoc(id ? fdb.ref(c+'/'+id) : fdb.ref(c).push()),
+        add: async d => { const r = fdb.ref(c).push(); await r.set(d); return mkDoc(r); },
+        onSnapshot: (next, err) => {
+          const r = fdb.ref(c);
+          const cb = r.on('value', snap => {
+            const v = snap.val() || {};
+            next({docs: Object.keys(v).map(k=>({id:k, data:()=>v[k]})), metadata:{fromCache:false}});
+          }, err);
+          return () => r.off('value', cb);
+        }
+      })
+    };
+    // respostas iniciais (uma única vez)
+    fdb.ref('meta/seeded').once('value').then(s0=>{
+      if (s0.val()) return;
+      const t = Date.now();
+      return fdb.ref().update({
+        'claims/feijao-tropeiro_claudia': {foodId:'feijao-tropeiro', name:'Cláudia', custom:false, ts:t},
+        'claims/frango-assado_claudia':   {foodId:'frango-assado',   name:'Cláudia', custom:false, ts:t+1},
+        'claims/salpicao_pretinha':       {foodId:'salpicao',        name:'Pretinha', custom:false, ts:t+2},
+        'meta/seeded': true
+      });
+    }).catch(()=>{});
+    const sub = (name, key) => S.db.collection(name).onSnapshot(snap=>{
+      S[key] = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      S.loaded[name] = true; clearTimeout(timer); st.classList.add('hide');
+      render();
+    }, e=>{ clearTimeout(timer); fail('Não foi possível carregar os dados ('+(e&&e.code||'erro')+'). Confira as regras do banco.'); });
+    sub('claims','claims'); sub('ideas','ideas'); sub('joins','joins'); sub('familias','familias');
+  } catch(e){ clearTimeout(timer); fail('Não foi possível conectar à lista compartilhada.'); }
+})();
+</script>
+</body>
+</html>
